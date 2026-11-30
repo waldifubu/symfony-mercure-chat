@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Registrieren · Mercure Chat{% endblock %}
+
+{% block body %}
+<main class="card">
+    <h1>Registrieren</h1>
+
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button type="submit">Konto anlegen</button>
+    {{ form_end(form) }}
+
+    <p>Schon registriert? <a href="{{ path('app_login') }}">Anmelden</a></p>
+</main>
+{% endblock %}

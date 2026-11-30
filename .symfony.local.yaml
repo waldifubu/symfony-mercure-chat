@@ -1,0 +1,4 @@
+# "symfony serve": plain HTTP, matching the local Mercure hub (no mixed content)
+http:
+    port: 8000
+    no_tls: true

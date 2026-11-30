@@ -1,0 +1,78 @@
+name: mercure-chat
+
+services:
+    database:
+        image: mariadb:11.8
+        labels:
+            # "symfony serve" must not derive its own environment variables from this
+            # service (it would set 127.0.0.1 instead of localhost). .env applies.
+            com.symfony.server.service-ignore: true
+        environment:
+            MARIADB_DATABASE: app
+            MARIADB_USER: app
+            MARIADB_PASSWORD: ${MARIADB_PASSWORD:-app-dev-password}
+            MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+        ports:
+            - "127.0.0.1:${MARIADB_PORT:-3307}:3306"
+        volumes:
+            - database_data:/var/lib/mysql
+            - ./docker/mariadb/init:/docker-entrypoint-initdb.d:ro
+        healthcheck:
+            test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+            interval: 5s
+            timeout: 5s
+            retries: 20
+
+    mercure:
+        image: dunglas/mercure:v1.1.6
+        labels:
+            # "symfony serve" must not derive its own environment variables from this
+            # service (it would set 127.0.0.1 instead of localhost). .env applies.
+            com.symfony.server.service-ignore: true
+        restart: unless-stopped
+        environment:
+            # HTTP only, for local development. Use TLS in production.
+            SERVER_NAME: ":80"
+            # Must match the "iss" claim of the tokens issued by the app
+            MERCURE_TRUSTED_ISSUERS: ${MERCURE_JWT_ISSUER:-https://mercure-chat.localhost}
+            MERCURE_PUBLISHER_JWT_ALG: RS256
+            MERCURE_SUBSCRIBER_JWT_ALG: RS256
+            # No "anonymous": public rooms require a valid token, too
+            MERCURE_EXTRA_DIRECTIVES: |
+                resource_identifier ${MERCURE_PUBLIC_URL:-http://localhost:3300/.well-known/mercure}
+                public_urls http://localhost:${MERCURE_PORT:-3300}
+                cors_origins ${APP_ORIGIN:-http://localhost:8000}
+                cookie_name ${MERCURE_COOKIE_NAME:-mercure_access_token}
+        # The hub only receives the public keys. On startup they are
+        # read from the files into the expected variables.
+        command:
+            - /bin/sh
+            - -c
+            - |
+                set -e
+                MERCURE_PUBLISHER_JWT_KEY="$$(cat /run/mercure-keys/publisher.pub)"
+                MERCURE_SUBSCRIBER_JWT_KEY="$$(cat /run/mercure-keys/subscriber.pub)"
+                export MERCURE_PUBLISHER_JWT_KEY MERCURE_SUBSCRIBER_JWT_KEY
+                exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+        ports:
+            - "127.0.0.1:${MERCURE_PORT:-3300}:80"
+        volumes:
+            - type: bind
+              source: ./secrets/publisher.pub
+              target: /run/mercure-keys/publisher.pub
+              read_only: true
+              bind:
+                  create_host_path: false
+            - type: bind
+              source: ./secrets/subscriber.pub
+              target: /run/mercure-keys/subscriber.pub
+              read_only: true
+              bind:
+                  create_host_path: false
+            - mercure_data:/data
+            - mercure_config:/config
+
+volumes:
+    database_data:
+    mercure_data:
+    mercure_config:

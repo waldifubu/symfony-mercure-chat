@@ -1,0 +1,15 @@
+framework:
+    rate_limiter:
+        # Messages sent per user, across all rooms
+        chat_message:
+            policy: sliding_window
+            limit: 5
+            interval: '10 seconds'
+
+# Fixed values for the tests, independent of the setting above
+when@test:
+    framework:
+        rate_limiter:
+            chat_message:
+                limit: 10
+                interval: '10 seconds'

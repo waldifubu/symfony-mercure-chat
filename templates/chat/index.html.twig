@@ -1,0 +1,14 @@
+{% extends 'chat/layout.html.twig' %}
+
+{% block title %}Räume · Mercure Chat{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1>Neuen Chatraum anlegen</h1>
+
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button type="submit">Raum anlegen</button>
+    {{ form_end(form) }}
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+mercure:
+    hubs:
+        default:
+            # URL the app publishes to
+            url: '%env(MERCURE_URL)%'
+            # URL the browser connects to (also the "aud" of the tokens)
+            public_url: '%env(MERCURE_PUBLIC_URL)%'
+            cookie_name: '%env(MERCURE_COOKIE_NAME)%'
+
+            # Separate key pairs: a subscriber token (stored in the browser)
+            # is never a valid publisher token for the hub.
+            publisher:
+                secret: '%env(file:resolve:MERCURE_PUBLISHER_KEY_FILE)%'
+                passphrase: '%env(MERCURE_JWT_PASSPHRASE)%'
+                algorithm: rsa.sha256
+                topics: ['*']
+                claims:
+                    iss: '%env(MERCURE_JWT_ISSUER)%'
+                    sub: 'chat-app'
+                    client_id: 'chat-app'
+            subscriber:
+                secret: '%env(file:resolve:MERCURE_SUBSCRIBER_KEY_FILE)%'
+                passphrase: '%env(MERCURE_JWT_PASSPHRASE)%'
+                algorithm: rsa.sha256
+                claims:
+                    iss: '%env(MERCURE_JWT_ISSUER)%'
+                    sub: 'chat-user'
+                    client_id: 'chat-web'

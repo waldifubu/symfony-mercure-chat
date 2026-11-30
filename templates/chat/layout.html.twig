@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<div class="chat" data-chat-config="{{ chat_config|json_encode|e('html_attr') }}">
+    <aside id="sidebar">
+        {% include 'chat/_sidebar.html.twig' with { active_room_id: active_room_id|default(0) } %}
+    </aside>
+
+    <main class="content">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+{% endblock %}
