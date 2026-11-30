@@ -1,4 +1,4 @@
-name: mercure-chat
+name: symfony-mercure-chat
 
 services:
     database:
