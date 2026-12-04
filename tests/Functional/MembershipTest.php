@@ -18,7 +18,7 @@ final class MembershipTest extends ChatTestCase
 
         $this->loginAs($alice);
         $this->client->request('GET', '/chat/rooms/'.$team->getId());
-        $this->client->submitForm('Einladen', ['username' => 'bob']);
+        $this->client->submitForm('Invite', ['username' => 'bob']);
 
         self::assertResponseRedirects('/chat/rooms/'.$team->getId());
         self::assertSame(['alice', 'bob'], $this->memberNames($team));
@@ -38,10 +38,10 @@ final class MembershipTest extends ChatTestCase
 
         $this->loginAs($alice);
         $this->client->request('GET', '/chat/rooms/'.$team->getId());
-        $this->client->submitForm('Einladen', ['username' => 'niemand']);
+        $this->client->submitForm('Invite', ['username' => 'niemand']);
         $this->client->followRedirect();
 
-        self::assertSelectorTextContains('.flash-error', 'Diesen Benutzer gibt es nicht.');
+        self::assertSelectorTextContains('.flash-error', 'This user does not exist.');
         self::assertSame(['alice'], $this->memberNames($team));
     }
 
@@ -54,7 +54,7 @@ final class MembershipTest extends ChatTestCase
         $this->loginAs($alice);
         $crawler = $this->client->request('GET', '/chat/rooms/'.$team->getId());
         $messageToken = $crawler->filter('#message-form')->attr('data-csrf');
-        $this->client->submitForm('Entfernen');
+        $this->client->submitForm('Remove');
 
         self::assertSame(['alice'], $this->memberNames($team));
         self::assertSame([$this->userTopic($bob)], RecordingMercureHub::$updates[0]['topics']);

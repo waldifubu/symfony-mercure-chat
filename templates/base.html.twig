@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,10 +14,10 @@
             <a class="brand" href="{{ path('app_home') }}">Mercure Chat</a>
             {% if app.user %}
                 <span class="spacer"></span>
-                <span>Angemeldet als <strong>{{ app.user.username }}</strong></span>
+                <span>Logged in as <strong>{{ app.user.username }}</strong></span>
                 <form method="post" action="{{ path('app_logout') }}">
                     <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
-                    <button type="submit" class="secondary">Abmelden</button>
+                    <button type="submit" class="secondary">Log out</button>
                 </form>
             {% endif %}
         </header>

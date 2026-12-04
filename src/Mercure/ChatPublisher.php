@@ -89,7 +89,7 @@ final class ChatPublisher
 
             return true;
         } catch (RuntimeException $exception) {
-            $this->logger->error('Mercure-Update konnte nicht publiziert werden.', ['exception' => $exception]);
+            $this->logger->error('Could not publish the Mercure update.', ['exception' => $exception]);
 
             return false;
         }

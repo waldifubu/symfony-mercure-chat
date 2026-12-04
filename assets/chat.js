@@ -12,8 +12,8 @@ function startChat(config) {
     const status = () => document.getElementById('connection-status');
     const messageList = document.getElementById('messages');
     const form = document.getElementById('message-form');
-    const timeFormat = new Intl.DateTimeFormat('de-DE', {
-        day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+    const timeFormat = new Intl.DateTimeFormat('en-US', {
+        month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
     });
 
     let eventSource = null;
@@ -41,7 +41,7 @@ function startChat(config) {
 
         if (response.redirected && new URL(response.url).pathname === config.loginUrl) {
             window.location.assign(config.loginUrl);
-            throw new Error('Sitzung abgelaufen');
+            throw new Error('Session expired');
         }
 
         return response;
@@ -57,13 +57,13 @@ function startChat(config) {
         eventSource = new EventSource(url, { withCredentials: true });
         eventSource.onopen = () => {
             retryDelay = 1000;
-            setStatus('online', 'Live verbunden');
+            setStatus('online', 'Connected');
             // Load everything that arrived during an interruption
             sync();
         };
         eventSource.onmessage = (event) => handle(JSON.parse(event.data));
         eventSource.onerror = () => {
-            setStatus('offline', 'Verbindung unterbrochen …');
+            setStatus('offline', 'Connection lost …');
             // CLOSED: the browser does not retry by itself (e.g. 401 after the token expired)
             if (eventSource.readyState === EventSource.CLOSED) {
                 retryTimer = setTimeout(reauthorize, retryDelay);
@@ -116,7 +116,7 @@ function startChat(config) {
         if (response.ok) {
             document.getElementById(elementId).innerHTML = await response.text();
             if (elementId === 'sidebar') {
-                setStatus('online', 'Live verbunden');
+                setStatus('online', 'Connected');
             }
         }
     }
@@ -211,18 +211,18 @@ function startChat(config) {
                 if (response.status === 429) {
                     // The text stays in the input field and can be sent again
                     const seconds = Math.max(1, Number(response.headers.get('Retry-After')) || 1);
-                    throw new Error(`Zu viele Nachrichten. Bitte warte ${seconds} ${seconds === 1 ? 'Sekunde' : 'Sekunden'}.`);
+                    throw new Error(`Too many messages. Please wait ${seconds} ${seconds === 1 ? 'second' : 'seconds'}.`);
                 }
                 if (!response.ok) {
                     const problem = await response.json().catch(() => null);
-                    throw new Error(problem?.violations?.[0]?.title ?? `Senden fehlgeschlagen (HTTP ${response.status}).`);
+                    throw new Error(problem?.violations?.[0]?.title ?? `Sending failed (HTTP ${response.status}).`);
                 }
 
                 const result = await response.json();
                 input.value = '';
                 appendMessage(result.message);
                 if (!result.delivered) {
-                    errorBox.textContent = 'Gespeichert, aber der Mercure-Hub ist nicht erreichbar.';
+                    errorBox.textContent = 'Saved, but the Mercure hub is not reachable.';
                     errorBox.hidden = false;
                 }
             } catch (error) {

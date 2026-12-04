@@ -13,7 +13,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: 'app_user')]
 #[ORM\UniqueConstraint(name: 'uniq_user_username', fields: ['username'])]
-#[UniqueEntity(fields: ['username'], message: 'Dieser Benutzername ist bereits vergeben.')]
+#[UniqueEntity(fields: ['username'], message: 'This username is already taken.')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
@@ -22,9 +22,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?int $id = null;
 
     #[ORM\Column(length: 30)]
-    #[Assert\NotBlank(message: 'Bitte einen Benutzernamen eingeben.')]
+    #[Assert\NotBlank(message: 'Please enter a username.')]
     #[Assert\Length(min: 3, max: 30)]
-    #[Assert\Regex(pattern: '/^[A-Za-z0-9_.-]+$/', message: 'Erlaubt sind Buchstaben, Ziffern, Punkt, Unterstrich und Bindestrich.')]
+    #[Assert\Regex(pattern: '/^[A-Za-z0-9_.-]+$/', message: 'Only letters, digits, dots, underscores and hyphens are allowed.')]
     private string $username = '';
 
     /** @var list<string> */

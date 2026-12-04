@@ -8,8 +8,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 final readonly class NewMessage
 {
     public function __construct(
-        #[Assert\NotBlank(message: 'Die Nachricht ist leer.', normalizer: 'trim')]
-        #[Assert\Length(max: Message::MAX_LENGTH, maxMessage: 'Die Nachricht darf höchstens {{ limit }} Zeichen lang sein.')]
+        #[Assert\NotBlank(message: 'The message is empty.', normalizer: 'trim')]
+        #[Assert\Length(max: Message::MAX_LENGTH, maxMessage: 'The message must not be longer than {{ limit }} characters.')]
         public string $content = '',
     ) {
     }

@@ -17,7 +17,7 @@ final class ChatRoomTest extends ChatTestCase
         $this->loginAs($alice);
 
         $this->client->request('GET', '/chat');
-        $this->client->submitForm('Raum anlegen', [
+        $this->client->submitForm('Create room', [
             'chat_room[name]' => 'Kaffeeküche',
             'chat_room[visibility]' => $visibility->value,
         ]);

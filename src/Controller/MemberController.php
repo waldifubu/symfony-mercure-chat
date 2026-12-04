@@ -46,14 +46,14 @@ final class MemberController extends AbstractChatController
         $user = '' === $username ? null : $users->findOneBy(['username' => $username]);
 
         if (null === $user) {
-            $this->addFlash('error', 'Diesen Benutzer gibt es nicht.');
+            $this->addFlash('error', 'This user does not exist.');
         } elseif (!$room->addMember($user)) {
-            $this->addFlash('error', \sprintf('%s ist bereits Mitglied.', $user->getUsername()));
+            $this->addFlash('error', \sprintf('%s is already a member.', $user->getUsername()));
         } else {
             $this->entityManager->flush();
             $this->publisher->memberAdded($room, $user);
             $this->publisher->membersChanged($room);
-            $this->addFlash('success', \sprintf('%s wurde eingeladen.', $user->getUsername()));
+            $this->addFlash('success', \sprintf('%s has been invited.', $user->getUsername()));
         }
 
         return $this->redirectToRoute('chat_room', ['id' => $room->getId()]);
@@ -74,7 +74,7 @@ final class MemberController extends AbstractChatController
         }
 
         if ($user === $room->getOwner()) {
-            throw $this->createAccessDeniedException('Der Eigentümer kann den Raum nicht verlassen.');
+            throw $this->createAccessDeniedException('The owner cannot leave the room.');
         }
 
         if ($room->removeMember($user)) {
@@ -82,8 +82,8 @@ final class MemberController extends AbstractChatController
             $this->publisher->memberRemoved($room, $user);
             $this->publisher->membersChanged($room);
             $this->addFlash('success', $leaving
-                ? \sprintf('Du hast „%s“ verlassen.', $room->getName())
-                : \sprintf('%s wurde entfernt.', $user->getUsername()));
+                ? \sprintf('You left “%s”.', $room->getName())
+                : \sprintf('%s has been removed.', $user->getUsername()));
         }
 
         return $leaving
@@ -94,7 +94,7 @@ final class MemberController extends AbstractChatController
     private function denyUnlessPrivate(ChatRoom $room): void
     {
         if (!$room->isPrivate()) {
-            throw $this->createNotFoundException('Öffentliche Räume haben keine Mitgliederliste.');
+            throw $this->createNotFoundException('Public rooms have no member list.');
         }
     }
 }

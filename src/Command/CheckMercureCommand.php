@@ -17,7 +17,7 @@ use Symfony\Contracts\HttpClient\ResponseInterface;
  */
 #[AsCommand(
     name: 'app:mercure:check',
-    description: 'Prüft Schlüssel und Zugriffsschutz am laufenden Mercure-Hub',
+    description: 'Checks keys and access control on the running Mercure hub',
 )]
 final class CheckMercureCommand
 {
@@ -30,7 +30,7 @@ final class CheckMercureCommand
     public function __invoke(SymfonyStyle $io): int
     {
         if (!$this->hub instanceof RemoteHubInterface || null === $factory = $this->hub->getFactory()) {
-            $io->error('Es ist kein externer Hub mit Subscriber-Schlüssel konfiguriert.');
+            $io->error('No external hub with a subscriber key is configured.');
 
             return Command::FAILURE;
         }
@@ -47,7 +47,7 @@ final class CheckMercureCommand
 
         try {
             $anonymous = $this->httpClient->request('GET', $url, ['query' => ['match' => $granted], 'timeout' => 3]);
-            $results['Abonnieren ohne Token wird abgelehnt'] = 401 === $anonymous->getStatusCode();
+            $results['Subscribing without a token is rejected'] = 401 === $anonymous->getStatusCode();
             $anonymous->cancel();
 
             // Subscribe to both topics but be authorized for only one
@@ -57,15 +57,15 @@ final class CheckMercureCommand
                 'timeout' => 5,
                 'max_duration' => 15,
             ]);
-            $results['Subscriber-Token wird akzeptiert'] = 200 === $stream->getStatusCode();
+            $results['Subscriber token is accepted'] = 200 === $stream->getStatusCode();
 
             $this->hub->publish(new Update($denied, 'denied-'.$run, private: true));
             $this->hub->publish(new Update($granted, 'granted-'.$run, private: true));
-            $results['Publisher-Token wird akzeptiert'] = true;
+            $results['Publisher token is accepted'] = true;
 
             $received = $this->readUntil($stream, 'granted-'.$run);
-            $results['Berechtigtes privates Update kommt an'] = str_contains($received, 'granted-'.$run);
-            $results['Fremdes privates Update bleibt verborgen'] = !str_contains($received, 'denied-'.$run);
+            $results['Authorized private update arrives'] = str_contains($received, 'granted-'.$run);
+            $results['Private update of others stays hidden'] = !str_contains($received, 'denied-'.$run);
             $stream->cancel();
 
             $forged = $this->httpClient->request('POST', $url, [
@@ -73,29 +73,29 @@ final class CheckMercureCommand
                 'body' => ['topic' => $granted, 'data' => 'forged'],
                 'timeout' => 3,
             ]);
-            $results['Subscriber-Token darf nicht publizieren'] = \in_array($forged->getStatusCode(), [401, 403], true);
+            $results['Subscriber token cannot publish'] = \in_array($forged->getStatusCode(), [401, 403], true);
         } catch (\Throwable $exception) {
             $io->error([
-                'Prüfung abgebrochen: '.$exception->getMessage(),
-                $exception->getPrevious()?->getMessage() ?? 'Läuft der Hub? docker compose ps',
+                'Check aborted: '.$exception->getMessage(),
+                $exception->getPrevious()?->getMessage() ?? 'Is the hub running? docker compose ps',
             ]);
 
             return Command::FAILURE;
         }
 
-        $io->table(['Prüfung', 'Ergebnis'], array_map(
-            static fn (string $check, bool $passed): array => [$check, $passed ? 'OK' : 'FEHLER'],
+        $io->table(['Check', 'Result'], array_map(
+            static fn (string $check, bool $passed): array => [$check, $passed ? 'OK' : 'FAILED'],
             array_keys($results),
             $results,
         ));
 
         if (\in_array(false, $results, true)) {
-            $io->error('Der Hub verhält sich nicht wie erwartet.');
+            $io->error('The hub does not behave as expected.');
 
             return Command::FAILURE;
         }
 
-        $io->success('Mercure ist korrekt eingerichtet: '.$url);
+        $io->success('Mercure is set up correctly: '.$url);
 
         return Command::SUCCESS;
     }

@@ -83,7 +83,7 @@ final class ChatController extends AbstractChatController
         ChatPublisher $publisher,
     ): Response {
         $announcement = $publisher->createRoomDeletedUpdate($room);
-        $this->addFlash('success', \sprintf('„%s“ wurde gelöscht.', $room->getName()));
+        $this->addFlash('success', \sprintf('“%s” has been deleted.', $room->getName()));
 
         // Memberships and messages are deleted as well (ON DELETE CASCADE)
         $entityManager->remove($room);

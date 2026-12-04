@@ -20,7 +20,7 @@ class ChatRoom
     private ?int $id = null;
 
     #[ORM\Column(length: 60)]
-    #[Assert\NotBlank(message: 'Bitte einen Namen eingeben.')]
+    #[Assert\NotBlank(message: 'Please enter a name.')]
     #[Assert\Length(min: 2, max: 60)]
     private string $name = '';
 
@@ -130,7 +130,7 @@ class ChatRoom
     public function removeMember(User $user): bool
     {
         if ($user === $this->owner) {
-            throw new \LogicException('Der Eigentümer kann nicht aus seinem Raum entfernt werden.');
+            throw new \LogicException('The owner cannot be removed from their room.');
         }
 
         $member = $this->findMember($user);

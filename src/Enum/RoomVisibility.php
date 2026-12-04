@@ -10,8 +10,8 @@ enum RoomVisibility: string
     public function label(): string
     {
         return match ($this) {
-            self::Public => 'Öffentlich – für alle angemeldeten Benutzer',
-            self::Private => 'Privat – nur für eingeladene Mitglieder',
+            self::Public => 'Public: for all logged-in users',
+            self::Private => 'Private: for invited members only',
         };
     }
 }

@@ -12,7 +12,7 @@ use Symfony\Component\Filesystem\Filesystem;
 
 #[AsCommand(
     name: 'app:mercure:generate-keys',
-    description: 'Erzeugt die RSA-Schlüsselpaare für Mercure (Publisher und Subscriber)',
+    description: 'Generates the RSA key pairs for Mercure (publisher and subscriber)',
 )]
 final class GenerateMercureKeysCommand
 {
@@ -32,7 +32,7 @@ final class GenerateMercureKeysCommand
 
     public function __invoke(
         SymfonyStyle $io,
-        #[Option(description: 'Vorhandene Schlüssel überschreiben')]
+        #[Option(description: 'Overwrite existing keys')]
         bool $force = false,
     ): int {
         $keyFiles = [$this->publisherKeyFile, $this->subscriberKeyFile];
@@ -40,12 +40,12 @@ final class GenerateMercureKeysCommand
 
         if ([] !== $existing && !$force) {
             if (\count($existing) < \count($keyFiles)) {
-                $io->error('Nur ein Teil der Schlüssel ist vorhanden. Mit --force neu erzeugen.');
+                $io->error('Only some of the keys exist. Use --force to generate them again.');
 
                 return Command::FAILURE;
             }
 
-            $io->note('Die Schlüssel existieren bereits. Mit --force neu erzeugen.');
+            $io->note('The keys already exist. Use --force to generate them again.');
 
             return Command::SUCCESS;
         }
@@ -54,15 +54,15 @@ final class GenerateMercureKeysCommand
         if ('' === $passphrase) {
             $passphrase = bin2hex(random_bytes(32));
             $this->storePassphrase($passphrase);
-            $io->text('Neue Passphrase in .env.local gespeichert (MERCURE_JWT_PASSPHRASE).');
+            $io->text('New passphrase stored in .env.local (MERCURE_JWT_PASSPHRASE).');
         }
 
         foreach ($keyFiles as $keyFile) {
             $this->keyGenerator->generate($keyFile, $passphrase);
-            $io->text(\sprintf('Erzeugt: %s und %s', $keyFile, KeyGenerator::publicKeyFile($keyFile)));
+            $io->text(\sprintf('Generated: %s and %s', $keyFile, KeyGenerator::publicKeyFile($keyFile)));
         }
 
-        $io->success('Schlüssel erzeugt. Hub (neu) starten: docker compose up -d --force-recreate mercure');
+        $io->success('Keys generated. (Re)start the hub: docker compose up -d --force-recreate mercure');
 
         return Command::SUCCESS;
     }

@@ -31,6 +31,6 @@ final class SecurityController extends AbstractController
     #[Route('/logout', name: 'app_logout', methods: ['GET', 'POST'])]
     public function logout(): never
     {
-        throw new \LogicException('Wird von der Firewall abgefangen.');
+        throw new \LogicException('Intercepted by the firewall.');
     }
 }

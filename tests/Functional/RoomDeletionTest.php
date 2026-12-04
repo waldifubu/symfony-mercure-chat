@@ -26,11 +26,11 @@ final class RoomDeletionTest extends ChatTestCase
 
         $this->loginAs($alice);
         $this->client->request('GET', '/chat/rooms/'.$teamId);
-        $this->client->submitForm('Endgültig löschen');
+        $this->client->submitForm('Delete permanently');
 
         self::assertResponseRedirects('/chat');
         $this->client->followRedirect();
-        self::assertSelectorTextContains('.flash-success', '„Team“ wurde gelöscht.');
+        self::assertSelectorTextContains('.flash-success', '“Team” has been deleted.');
         self::assertSelectorTextNotContains('#sidebar', 'Team');
 
         $this->entityManager()->clear();
@@ -59,7 +59,7 @@ final class RoomDeletionTest extends ChatTestCase
 
         $this->loginAs($alice);
         $this->client->request('GET', '/chat/rooms/'.$lobbyId);
-        $this->client->submitForm('Endgültig löschen');
+        $this->client->submitForm('Delete permanently');
 
         self::assertResponseRedirects('/chat');
         $update = RecordingMercureHub::$updates[0];

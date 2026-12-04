@@ -11,7 +11,7 @@ final class Version20261126221040 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Benutzer, Chaträume, Mitgliedschaften und Nachrichten';
+        return 'Users, chat rooms, messages and room members';
     }
 
     public function up(Schema $schema): void

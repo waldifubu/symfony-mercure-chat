@@ -1,9 +1,9 @@
-<nav aria-label="Chaträume">
-    <a class="new-room" href="{{ path('chat_index') }}">+ Neuer Raum</a>
+<nav aria-label="Chat rooms">
+    <a class="new-room" href="{{ path('chat_index') }}">+ New room</a>
 
     {% for section in [
-        { title: 'Öffentlich', rooms: public_rooms, icon: '#' },
-        { title: 'Privat', rooms: private_rooms, icon: '🔒' },
+        { title: 'Public', rooms: public_rooms, icon: '#' },
+        { title: 'Private', rooms: private_rooms, icon: '🔒' },
     ] %}
         <h2>{{ section.title }}</h2>
         <ul>
@@ -15,9 +15,9 @@
                     </a>
                 </li>
             {% else %}
-                <li class="empty">Noch keine Räume</li>
+                <li class="empty">No rooms yet</li>
             {% endfor %}
         </ul>
     {% endfor %}
 </nav>
-<p id="connection-status" class="status" data-state="connecting">Verbinde …</p>
+<p id="connection-status" class="status" data-state="connecting">Connecting …</p>

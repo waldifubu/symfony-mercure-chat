@@ -30,7 +30,7 @@ final class KeyGenerator
 
         try {
             if (false === $key || !openssl_pkey_export($key, $privatePem, '' === $passphrase ? null : $passphrase, $options)) {
-                throw new \RuntimeException('RSA-Schlüssel konnte nicht erzeugt werden: '.openssl_error_string());
+                throw new \RuntimeException('Could not generate the RSA key: '.openssl_error_string());
             }
 
             $publicPem = openssl_pkey_get_details($key)['key'];

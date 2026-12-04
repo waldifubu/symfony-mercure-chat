@@ -21,7 +21,7 @@ final class ChatRoomType extends AbstractType
             ->add('name', TextType::class, ['label' => 'Name', 'empty_data' => ''])
             ->add('visibility', EnumType::class, [
                 'class' => RoomVisibility::class,
-                'label' => 'Sichtbarkeit',
+                'label' => 'Visibility',
                 'expanded' => true,
                 'choice_label' => static fn (RoomVisibility $visibility): string => $visibility->label(),
             ]);

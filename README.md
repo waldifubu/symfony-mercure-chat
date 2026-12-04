@@ -9,8 +9,6 @@ Real-time chat with **Symfony 8.2**, **PHP 8.5**, **Doctrine ORM**,
 - Deleting rooms (owner only)
 - Access control based on RSA-signed JWTs
 
-The user interface is in German.
-
 ## Requirements
 
 - PHP 8.5+ with the extensions `apcu`, `curl`, `fileinfo`, `intl`,
@@ -60,7 +58,7 @@ symfony server:start -d
 Then open **<http://localhost:8000>**.
 
 Demo accounts (local only): `alice`, `bob`, `carol`, password `demo-passwort-123`.
-`Team intern` is private (Alice and Bob), `Lobby` is public. Use a second browser
+`Internal team` is private (Alice and Bob), `Lobby` is public. Use a second browser
 or a private window to try it out.
 
 | Service | Address                                      |
@@ -75,11 +73,11 @@ variables, because Compose does not read `.env.local`.
 
 ## Leaving and deleting rooms
 
-- **Leave** (private rooms): in the room, under “Mitglieder” (members), click
-  **Verlassen** (leave) next to your own name. Public rooms have no memberships.
-- **Delete** (public and private): the owner clicks **Raum löschen** (delete room)
-  at the top right of the room and confirms with **Endgültig löschen** (delete
-  permanently). Messages and memberships are deleted as well, and this cannot be
+- **Leave** (private rooms): in the room, under “Members”, click
+  **Leave** next to your own name. Public rooms have no memberships.
+- **Delete** (public and private): the owner clicks **Delete room**
+  at the top right of the room and confirms with **Delete
+  permanently**. Messages and memberships are deleted as well, and this cannot be
   undone. Anyone currently in the room is taken to the room overview; the room
   disappears from the list for everyone affected.
 - The owner cannot leave their room, only delete it.

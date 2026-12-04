@@ -20,19 +20,19 @@ final class RegistrationType extends AbstractType
     {
         $builder
             ->add('username', TextType::class, [
-                'label' => 'Benutzername',
+                'label' => 'Username',
                 'empty_data' => '',
                 'attr' => ['autocomplete' => 'username', 'autofocus' => true],
             ])
             ->add('plainPassword', RepeatedType::class, [
                 'type' => PasswordType::class,
                 'mapped' => false,
-                'invalid_message' => 'Die Passwörter stimmen nicht überein.',
-                'first_options' => ['label' => 'Passwort (mindestens 10 Zeichen)', 'attr' => ['autocomplete' => 'new-password']],
-                'second_options' => ['label' => 'Passwort wiederholen', 'attr' => ['autocomplete' => 'new-password']],
+                'invalid_message' => 'The passwords do not match.',
+                'first_options' => ['label' => 'Password (at least 10 characters)', 'attr' => ['autocomplete' => 'new-password']],
+                'second_options' => ['label' => 'Repeat password', 'attr' => ['autocomplete' => 'new-password']],
                 'constraints' => [
-                    new Assert\NotBlank(message: 'Bitte ein Passwort eingeben.'),
-                    new Assert\Length(min: 10, max: 4096, minMessage: 'Das Passwort braucht mindestens {{ limit }} Zeichen.'),
+                    new Assert\NotBlank(message: 'Please enter a password.'),
+                    new Assert\Length(min: 10, max: 4096, minMessage: 'The password needs at least {{ limit }} characters.'),
                 ],
             ]);
     }

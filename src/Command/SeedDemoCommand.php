@@ -16,7 +16,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 #[AsCommand(
     name: 'app:demo:seed',
-    description: 'Legt Demo-Benutzer und Beispielräume an (nur dev/test)',
+    description: 'Creates demo users and sample rooms (dev/test only)',
 )]
 final class SeedDemoCommand
 {
@@ -35,14 +35,14 @@ final class SeedDemoCommand
     public function __invoke(SymfonyStyle $io): int
     {
         if (!\in_array($this->environment, ['dev', 'test'], true)) {
-            $io->error('Demo-Daten dürfen nur in dev oder test angelegt werden.');
+            $io->error('Demo data can only be created in dev or test.');
 
             return Command::FAILURE;
         }
 
         $names = ['alice', 'bob', 'carol'];
         if (null !== $this->users->findOneBy(['username' => $names])) {
-            $io->note('Demo-Benutzer existieren bereits, nichts zu tun.');
+            $io->note('Demo users already exist, nothing to do.');
 
             return Command::SUCCESS;
         }
@@ -56,16 +56,16 @@ final class SeedDemoCommand
         }, $names);
 
         $lobby = new ChatRoom($alice, 'Lobby', RoomVisibility::Public);
-        $team = new ChatRoom($alice, 'Team intern', RoomVisibility::Private);
+        $team = new ChatRoom($alice, 'Internal team', RoomVisibility::Private);
         $team->addMember($bob);
 
         $this->entityManager->persist($lobby);
         $this->entityManager->persist($team);
-        $this->entityManager->persist(new Message($lobby, $carol, 'Hallo zusammen!'));
-        $this->entityManager->persist(new Message($team, $alice, 'Diesen Raum sehen nur Alice und Bob.'));
+        $this->entityManager->persist(new Message($lobby, $carol, 'Hello everyone!'));
+        $this->entityManager->persist(new Message($team, $alice, 'Only Alice and Bob can see this room.'));
         $this->entityManager->flush();
 
-        $io->success(\sprintf('Angelegt: %s (Passwort: %s)', implode(', ', $names), self::DEMO_PASSWORD));
+        $io->success(\sprintf('Created: %s (password: %s)', implode(', ', $names), self::DEMO_PASSWORD));
 
         return Command::SUCCESS;
     }

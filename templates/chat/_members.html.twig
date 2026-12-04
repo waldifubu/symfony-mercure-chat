@@ -1,17 +1,17 @@
 {% set can_manage = is_granted('ROOM_MANAGE_MEMBERS', room) %}
 
-<h2>Mitglieder</h2>
+<h2>Members</h2>
 <ul>
     {% for member in room.members %}
         <li>
             <span>
                 {{ member.user.username }}
-                {% if member.user == room.owner %}<small>(Eigentümer)</small>{% endif %}
+                {% if member.user == room.owner %}<small>(owner)</small>{% endif %}
             </span>
             {% if member.user != room.owner and (can_manage or member.user == app.user) %}
                 <form method="post" action="{{ path('chat_member_remove', { id: room.id, userId: member.user.id }) }}">
                     <input type="hidden" name="_token" value="{{ csrf_token('room_members') }}">
-                    <button type="submit" class="secondary">{{ member.user == app.user ? 'Verlassen' : 'Entfernen' }}</button>
+                    <button type="submit" class="secondary">{{ member.user == app.user ? 'Leave' : 'Remove' }}</button>
                 </form>
             {% endif %}
         </li>
@@ -20,9 +20,9 @@
 
 {% if can_manage %}
     <form method="post" action="{{ path('chat_member_add', { id: room.id }) }}" class="invite">
-        <label for="invite-username">Benutzer einladen</label>
-        <input type="text" id="invite-username" name="username" maxlength="30" required autocomplete="off" placeholder="Benutzername">
+        <label for="invite-username">Invite user</label>
+        <input type="text" id="invite-username" name="username" maxlength="30" required autocomplete="off" placeholder="Username">
         <input type="hidden" name="_token" value="{{ csrf_token('room_members') }}">
-        <button type="submit">Einladen</button>
+        <button type="submit">Invite</button>
     </form>
 {% endif %}

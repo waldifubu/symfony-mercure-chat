@@ -18,7 +18,7 @@ final class AuthenticationTest extends ChatTestCase
     public function testRegistrationCreatesAHashedAccountAndLogsIn(): void
     {
         $this->client->request('GET', '/register');
-        $this->client->submitForm('Konto anlegen', [
+        $this->client->submitForm('Create account', [
             'registration[username]' => 'neu.hier',
             'registration[plainPassword][first]' => self::PASSWORD,
             'registration[plainPassword][second]' => self::PASSWORD,
@@ -39,15 +39,15 @@ final class AuthenticationTest extends ChatTestCase
         $this->createUser('alice');
 
         $this->client->request('GET', '/register');
-        $this->client->submitForm('Konto anlegen', [
+        $this->client->submitForm('Create account', [
             'registration[username]' => 'alice',
             'registration[plainPassword][first]' => 'kurz',
             'registration[plainPassword][second]' => 'kurz',
         ]);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('main', 'Dieser Benutzername ist bereits vergeben.');
-        self::assertSelectorTextContains('main', 'mindestens 10 Zeichen');
+        self::assertSelectorTextContains('main', 'This username is already taken.');
+        self::assertSelectorTextContains('main', 'at least 10 characters');
         self::assertSame(1, $this->entityManager()->getRepository(User::class)->count());
     }
 
@@ -56,12 +56,12 @@ final class AuthenticationTest extends ChatTestCase
         $this->createUser('alice');
 
         $this->client->request('GET', '/login');
-        $this->client->submitForm('Anmelden', ['_username' => 'alice', '_password' => self::PASSWORD]);
+        $this->client->submitForm('Log in', ['_username' => 'alice', '_password' => self::PASSWORD]);
         $this->client->followRedirect();
         self::assertSelectorTextContains('.topbar', 'alice');
         self::assertNotNull($this->client->getCookieJar()->get('mercure_access_token', '/.well-known/mercure', 'localhost'));
 
-        $this->client->submitForm('Abmelden');
+        $this->client->submitForm('Log out');
         self::assertResponseRedirects();
         // Logging out removes the Mercure cookie as well
         self::assertNull($this->client->getCookieJar()->get('mercure_access_token', '/.well-known/mercure', 'localhost'));
@@ -76,7 +76,7 @@ final class AuthenticationTest extends ChatTestCase
         $this->createUser($username);
 
         $this->client->request('GET', '/login');
-        $this->client->submitForm('Anmelden', ['_username' => $username, '_password' => 'falsches-passwort']);
+        $this->client->submitForm('Log in', ['_username' => $username, '_password' => 'falsches-passwort']);
         $this->client->followRedirect();
 
         self::assertSelectorExists('.flash-error');
