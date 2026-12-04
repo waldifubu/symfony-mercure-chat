@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Dto\ReadMarker;
 use App\Entity\ChatRoom;
 use App\Form\ChatRoomType;
 use App\Mercure\ChatPublisher;
@@ -9,12 +10,14 @@ use App\Mercure\SubscriberAuthorization;
 use App\Mercure\Topics;
 use App\Repository\ChatRoomRepository;
 use App\Repository\MessageRepository;
+use App\Repository\RoomReadStateRepository;
 use App\Security\Voter\ChatRoomVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
@@ -29,6 +32,7 @@ final class ChatController extends AbstractChatController
         private readonly SubscriberAuthorization $subscriberAuthorization,
         private readonly Topics $topics,
         private readonly HubInterface $hub,
+        private readonly RoomReadStateRepository $readStates,
     ) {
     }
 
@@ -65,12 +69,28 @@ final class ChatController extends AbstractChatController
         MessageRepository $messages,
     ): Response {
         $this->subscriberAuthorization->authorize($request, $this->getChatUser());
+        $latest = $messages->findLatest($room);
+        // Before the room list is built, so that this room has no unread messages
+        $this->readStates->markRead($this->getChatUser(), $room, array_last($latest)?->getId() ?? 0);
 
         return $this->render('chat/room.html.twig', [
             'room' => $room,
-            'messages' => $messages->findLatest($room),
+            'messages' => $latest,
             'chat_config' => $this->createClientConfig($room),
         ] + $this->roomLists());
+    }
+
+    /** The browser reports messages that arrived while the room was open */
+    #[Route('/rooms/{id}/read', name: 'chat_room_read', requirements: ['id' => Requirement::POSITIVE_INT], methods: ['POST'])]
+    #[IsGranted(ChatRoomVoter::VIEW, 'room', statusCode: 404)]
+    #[IsCsrfTokenValid('chat_message', tokenKey: 'X-CSRF-Token', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
+    public function markRead(
+        #[MapEntity] ChatRoom $room,
+        #[MapRequestPayload(acceptFormat: 'json')] ReadMarker $marker,
+    ): Response {
+        $this->readStates->markRead($this->getChatUser(), $room, $marker->messageId);
+
+        return new Response(status: Response::HTTP_NO_CONTENT);
     }
 
     #[Route('/rooms/{id}/delete', name: 'chat_room_delete', requirements: ['id' => Requirement::POSITIVE_INT], methods: ['POST'])]
@@ -112,13 +132,17 @@ final class ChatController extends AbstractChatController
     }
 
     /**
-     * @return array{public_rooms: list<ChatRoom>, private_rooms: list<ChatRoom>}
+     * @return array{public_rooms: list<ChatRoom>, private_rooms: list<ChatRoom>, unread_counts: array<int, int>}
      */
     private function roomLists(): array
     {
+        $public = $this->rooms->findPublic();
+        $private = $this->rooms->findPrivateFor($this->getChatUser());
+
         return [
-            'public_rooms' => $this->rooms->findPublic(),
-            'private_rooms' => $this->rooms->findPrivateFor($this->getChatUser()),
+            'public_rooms' => $public,
+            'private_rooms' => $private,
+            'unread_counts' => $this->readStates->countUnread($this->getChatUser(), [...$public, ...$private]),
         ];
     }
 
@@ -146,6 +170,7 @@ final class ChatController extends AbstractChatController
             $config['room'] = [
                 'id' => $room->getId(),
                 'messagesUrl' => $this->generateUrl('chat_messages', ['id' => $room->getId()]),
+                'readUrl' => $this->generateUrl('chat_room_read', ['id' => $room->getId()]),
                 'membersUrl' => $room->isPrivate() ? $this->generateUrl('chat_members', ['id' => $room->getId()]) : null,
             ];
         }

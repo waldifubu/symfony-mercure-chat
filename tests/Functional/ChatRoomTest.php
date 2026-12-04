@@ -89,7 +89,7 @@ final class ChatRoomTest extends ChatTestCase
 
         $update = RecordingMercureHub::$updates[0];
         self::assertFalse($update['private']);
-        self::assertSame([$this->roomTopic($lobby)], $update['topics']);
+        self::assertSame([$this->roomTopic($lobby), self::TOPIC_BASE.'/rooms'], $update['topics']);
         self::assertSame('message.created', $update['data']['type']);
         self::assertSame('Hallo Welt', $update['data']['message']['content']);
         self::assertSame('bob', $update['data']['message']['author']['username']);

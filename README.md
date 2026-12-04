@@ -7,6 +7,7 @@ Real-time chat with **Symfony 8.2**, **PHP 8.5**, **Doctrine ORM**,
 - Public rooms for all logged-in users
 - Private rooms with inviting, removing and leaving
 - Deleting rooms (owner only)
+- Unread message counters in the room list, stored per user
 - Access control based on RSA-signed JWTs
 
 ## Requirements
@@ -157,7 +158,7 @@ others answer with 404.
 |------------------------------------------------|----------------------------------------------|
 | `/rooms/{id}`                                  | messages, member changes, deletion           |
 | `/users/{id}`                                  | authorization, invitations, removals         |
-| `/rooms`                                       | changes to the list of public rooms          |
+| `/rooms`                                       | changes to the list, new public messages     |
 
 ## Structure
 

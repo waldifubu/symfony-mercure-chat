@@ -9,9 +9,14 @@
         <ul>
             {% for room in section.rooms %}
                 <li>
+                    {# The open room counts as read #}
+                    {% set unread = room.id == active_room_id ? 0 : unread_counts[room.id]|default(0) %}
                     <a href="{{ path('chat_room', { id: room.id }) }}"
                        {% if room.id == active_room_id %}aria-current="page"{% endif %}>
                         <span aria-hidden="true">{{ section.icon }}</span> {{ room.name }}
+                        {% if unread %}
+                            <span class="unread-count">{{ unread }}</span><span class="sr-only">unread</span>
+                        {% endif %}
                     </a>
                 </li>
             {% else %}

@@ -32,10 +32,15 @@ final class ChatPublisher
 
     public function messageCreated(Message $message): bool
     {
-        return $this->publishToRoom($message->getRoom(), [
-            'type' => 'message.created',
-            'message' => $message->toArray(),
-        ]);
+        $room = $message->getRoom();
+        $data = ['type' => 'message.created', 'message' => $message->toArray()];
+
+        if ($room->isPrivate()) {
+            return $this->publishToRoom($room, $data);
+        }
+
+        // Everyone subscribes to the room list topic and counts unread messages with it
+        return $this->publish(new Update([$this->topics->room($room), $this->topics->publicRoomList()], self::encode($data)));
     }
 
     public function membersChanged(ChatRoom $room): bool

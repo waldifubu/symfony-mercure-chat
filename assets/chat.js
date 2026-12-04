@@ -22,6 +22,7 @@ function startChat(config) {
     // Highest ID up to which the history is loaded without gaps
     let syncedId = Math.max(0, ...[...(messageList?.children ?? [])].map((item) => Number(item.dataset.id)));
     let syncing = null;
+    let sidebarTimer = null;
 
     function setStatus(state, text) {
         const element = status();
@@ -60,6 +61,7 @@ function startChat(config) {
             setStatus('online', 'Connected');
             // Load everything that arrived during an interruption
             sync();
+            refreshSidebar();
         };
         eventSource.onmessage = (event) => handle(JSON.parse(event.data));
         eventSource.onerror = () => {
@@ -90,16 +92,22 @@ function startChat(config) {
             case 'message.created':
                 if (event.message.roomId === config.room?.id) {
                     appendMessage(event.message);
+                    if (event.message.author.id !== config.userId) {
+                        markRead(event.message.id);
+                    }
+                } else if (event.message.author.id !== config.userId) {
+                    // Unread counters are computed on the server
+                    refreshSidebar();
                 }
                 break;
             case 'rooms.changed':
-                refresh(config.sidebarUrl, 'sidebar');
+                refreshSidebar();
                 break;
             case 'room.removed':
                 if (event.roomId === config.room?.id) {
                     window.location.assign(config.indexUrl);
                 } else {
-                    refresh(config.sidebarUrl, 'sidebar');
+                    refreshSidebar();
                 }
                 break;
             case 'members.changed':
@@ -108,6 +116,22 @@ function startChat(config) {
                 }
                 break;
         }
+    }
+
+    /** Bundles events that arrive in quick succession into one request */
+    function refreshSidebar() {
+        clearTimeout(sidebarTimer);
+        sidebarTimer = setTimeout(() => refresh(config.sidebarUrl, 'sidebar'), 200);
+    }
+
+    function markRead(messageId) {
+        request(config.room.readUrl, {
+            method: 'POST',
+            // Finish the request even if the user switches rooms right away
+            keepalive: true,
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': form.dataset.csrf },
+            body: JSON.stringify({ messageId }),
+        });
     }
 
     /** Replaces an area with a server-rendered (escaped) HTML fragment */
@@ -140,7 +164,10 @@ function startChat(config) {
 
                 const page = await response.json();
                 page.messages.forEach(appendMessage);
-                syncedId = page.messages.at(-1)?.id ?? syncedId;
+                if (page.messages.length) {
+                    syncedId = page.messages.at(-1).id;
+                    markRead(syncedId);
+                }
                 hasMore = page.hasMore;
             }
         })().finally(() => { syncing = null; });

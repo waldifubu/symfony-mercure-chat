@@ -13,7 +13,7 @@ final class Topics
 {
     private const BASE = 'https://mercure-chat.localhost';
 
-    /** Public topic: changes to the list of public rooms */
+    /** Public topic: changes to the list of public rooms and their new messages */
     public function publicRoomList(): string
     {
         return self::BASE.'/rooms';
